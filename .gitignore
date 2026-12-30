@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv
+.venv.nosync/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Personal data: never commit chats, logs, keys or model weights
+.llocalm/
+*.db
+*.db-*
+*.sqlite*
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.safetensors
+*.gguf
+/config.toml
