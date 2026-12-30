@@ -260,3 +260,4 @@ commercial products, under its terms. Unless stated otherwise, contributions are
 
 The software is provided as is, without warranties. **Models have their own licenses**, sometimes with usage
 restrictions: check them on the model's page before using or distributing it.
+# LLocalLM
