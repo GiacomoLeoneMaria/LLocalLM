@@ -14,6 +14,9 @@ dependencies = [
     # The engine is picked by platform: one `uv sync` works everywhere.
     "mlx-lm>=0.32; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "vllm>=0.11; sys_platform == 'linux'",
+    # transformers 5.23 rejects the image placeholder without images that vLLM 0.22 uses at startup:
+    # vision models such as Qwen3.5 would not load.
+    "transformers<5.23; sys_platform == 'linux'",
     # Text to speech: MLX on Apple Silicon, PyTorch CUDA on Linux, ONNX Runtime elsewhere.
     "libra-tts @ git+https://github.com/ekambrar100/Libra-TTS ; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "libra-tts[cuda] @ git+https://github.com/ekambrar100/Libra-TTS ; sys_platform == 'linux'",

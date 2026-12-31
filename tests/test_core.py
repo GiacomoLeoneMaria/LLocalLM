@@ -108,6 +108,16 @@ def test_vllm_fix_oom_then_halve():
     assert eng.fix("RuntimeError: something unknown", opts) is None
 
 
+def test_last_error_shows_the_root_cause():
+    logs = ("(EngineCore pid=9) ERROR 12-31 10:00:00 [core.py:1100] Traceback (most recent call last):\n"
+            "(EngineCore pid=9) ERROR 12-31 10:00:00 [core.py:1100] ValueError: the real cause\n"
+            "(APIServer pid=7)     raise RuntimeError(\n"
+            "(APIServer pid=7) RuntimeError: Engine core initialization failed. See root cause above. "
+            "Failed core proc(s): {}")
+    assert VllmEngine._last_error(logs).endswith("ValueError: the real cause")
+    assert "initialization failed" in VllmEngine._last_error(logs.splitlines()[-1])  # nothing better to show
+
+
 def test_mlx_command_uses_one_mlx_adapter(tmp_path):
     from llocalm.catalog import Adapter, Model
 

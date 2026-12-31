@@ -26,7 +26,26 @@ You need:
 - [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 and the dependencies;
 - [Node.js](https://nodejs.org/), to build the UI on first start;
 - for GGUF models, `llama-server` in your `PATH`: `brew install llama.cpp` on a Mac,
-  [a llama.cpp build](https://github.com/ggml-org/llama.cpp) on Linux.
+  [a build with CUDA](#llamacpp-on-linux) on Linux.
+
+### llama.cpp on Linux
+
+vLLM does not need this: only GGUF models do. With an NVIDIA GPU and the CUDA toolkit (`nvcc --version` must work), on
+Debian/Ubuntu as root:
+
+```bash
+apt-get update && apt-get install -y git cmake build-essential libssl-dev
+git clone --depth 1 https://github.com/ggml-org/llama.cpp ~/llama.cpp
+cd ~/llama.cpp
+cmake -B build -DGGML_CUDA=ON -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j"$(nproc)" --target llama-server
+ln -sf ~/llama.cpp/build/bin/llama-server /usr/local/bin/llama-server
+llama-server --list-devices    # must list the GPU
+```
+
+Then restart LLocaLM: it looks for `llama-server` only at startup. For a CPU-only build, leave out `-DGGML_CUDA=ON`.
+On RunPod, use `/workspace/llama.cpp` instead of `~/llama.cpp` to keep the build on the volume; on a new pod, only the
+`ln` command is needed again.
 
 ## Getting started
 
@@ -177,7 +196,7 @@ up.
 | Symptom | What to do |
 |---|---|
 | The model does not load | read the error in *Models* and in `~/.llocalm/engine.log` |
-| GGUF models are listed as not usable | install `llama-server` and restart LLocaLM |
+| GGUF models are listed as not usable | install `llama-server` ([on Linux](#llamacpp-on-linux)) and restart LLocaLM |
 | "requires … custom module" | the model needs its own code: see `trust_remote_code` in [Security](#security-and-privacy) |
 | "Host or origin not allowed" | add the name you open LLocaLM with to `allowed_hosts` |
 | Port already in use | use `--port`; for the internal port, `engine_port` in the configuration |
