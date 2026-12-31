@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import re
 import secrets
 import signal
 import time
@@ -19,6 +20,9 @@ log = logging.getLogger("llocalm.engine")
 
 STARTUP_TIMEOUT = 30 * 60  # first vLLM start can compile kernels for a long time
 MAX_ATTEMPTS = 4
+# "ValueError: ..." as the text of a line, after any "(EngineCore pid=1) ERROR ... [core.py:1]" prefix.
+EXCEPTION = re.compile(r"(?:^|[\])]\s+)[\w.]*(?:Error|Exception)(?:: .*)?$")
+WRAPPER = "Engine core initialization failed"  # vLLM's last error: only says that the cause is further up
 
 
 class EngineError(RuntimeError):
@@ -178,7 +182,8 @@ class Engine:
     def _last_error(logs: str) -> str:
         lines = [l for l in logs.splitlines() if l.strip()]
         errors = [l for l in lines if "Error" in l or "error" in l]
-        return (errors or lines or ["The model server exited without any message."])[-1][-500:]
+        causes = [l for l in lines if EXCEPTION.search(l) and WRAPPER not in l]
+        return (causes or errors or lines or ["The model server exited without any message."])[-1][-500:]
 
 
 def find_executable(name: str, hint: str = "run `uv sync`") -> str:

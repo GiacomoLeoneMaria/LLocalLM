@@ -16,6 +16,7 @@ from starlette.background import BackgroundTask
 from . import catalog, hub
 from .config import load_settings
 from .engines import Engine, EngineError, create_engines
+from .engines.llamacpp import INSTALL_HINT
 from .hardware import detect
 from .llm import LLM, PRIORITY_BACKGROUND, sampling_for
 from .security import LocalOnly
@@ -126,6 +127,8 @@ async def load_model(req: LoadRequest):
         raise HTTPException(404, f"Model not found: {req.model}")
     model = models[req.model]
     if not (eng := engine_for(model)):
+        if "llamacpp" in model.engines and settings.engine == "auto":
+            raise HTTPException(400, f"{model.id} needs `llama-server`: {INSTALL_HINT}.")
         raise HTTPException(400, f"{model.id} ({model.quant}) requires {'/'.join(model.engines)}, "
                                  f"not available here ({', '.join(ENGINE_NAMES) or 'no engine'}).")
     chosen = [adapters[a] for a in req.adapters if a in adapters]

@@ -1,6 +1,7 @@
 """GGUF models via llama.cpp's `llama-server` (Metal on Apple Silicon, CUDA or CPU elsewhere)."""
 
 import re
+import sys
 
 import httpx
 
@@ -8,6 +9,8 @@ from ..catalog import Adapter, Model
 from .base import Engine, find_executable
 
 MIN_CONTEXT = 4096
+INSTALL_HINT = ("install llama.cpp with `brew install llama.cpp`" if sys.platform == "darwin" else
+                "build llama.cpp (see \"llama.cpp on Linux\" in the README)") + " and restart LLocaLM"
 
 
 class LlamaCppEngine(Engine):
@@ -23,7 +26,7 @@ class LlamaCppEngine(Engine):
     def command(self, model: Model, adapters: list[Adapter], opts: dict) -> list[str]:
         o = self.settings.llamacpp
         cmd = [
-            find_executable("llama-server", "install llama.cpp: `brew install llama.cpp`"),
+            find_executable("llama-server", INSTALL_HINT),
             "--model", model.path,
             "--alias", model.id,
             "--host", "127.0.0.1",

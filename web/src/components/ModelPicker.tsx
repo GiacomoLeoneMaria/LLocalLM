@@ -205,7 +205,7 @@ export default function ModelPicker({ status, onClose, onChange }: Props) {
           <summary className="muted small">Not usable on this machine ({others.length})</summary>
           {others.map((m) => (
             <div key={m.id} className="small muted">
-              {m.id} — {!m.chat ? "not a chat model (no chat template)" : `requires ${m.engines.join("/")} (${m.quant})`}
+              {m.id} — {!m.chat ? "not a chat model (no chat template)" : m.engines.includes("llamacpp") ? "requires llama.cpp: install llama-server (see the README) and restart LLocaLM" : `requires ${m.engines.join("/")} (${m.quant})`}
             </div>
           ))}
         </details>
